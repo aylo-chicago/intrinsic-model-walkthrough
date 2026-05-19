@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Intrinsic Model · A Walkthrough</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #FAFAF8; }
+  .iw { font-family: 'Open Sans', system-ui, sans-serif; color: #1A1A1A; max-width: 760px; margin: 0 auto; background: #FAFAF8; }
+  .iw h1, .iw h2, .iw h3, .iw .display { font-family: 'Bebas Neue', sans-serif; letter-spacing: 0.5px; color: #1A4C81; font-weight: 400; margin: 0; }
+  .iw h1 { font-size: 48px; line-height: 1.05; }
+  .iw h2 { font-size: 30px; line-height: 1.1; }
+  .iw h3 { font-size: 20px; line-height: 1.2; }
+  .iw .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; color: #1A4C81; text-transform: uppercase; }
+  .iw .meta { font-size: 12px; color: #888; }
+  .iw .lede { font-size: 18px; line-height: 1.55; color: #2A2A2A; margin: 18px 0 0; }
+  .iw .body { font-size: 15px; line-height: 1.7; color: #2A2A2A; }
+  .iw .body p { margin: 0 0 14px; }
+  .iw .body strong { color: #1A4C81; font-weight: 700; }
+  .iw .body em { color: #444; font-style: italic; }
+  .iw .section { padding: 56px 32px; }
+  .iw .section.alt { background: #F4F2EC; }
+  .iw .section.navy { background: #1A4C81; color: #FFFFFF; }
+  .iw .section.navy h1, .iw .section.navy h2, .iw .section.navy h3, .iw .section.navy .eyebrow, .iw .section.navy .body strong { color: #FFFFFF; }
+  .iw .section.navy .body { color: #E0EAF3; }
+  .iw .section.navy .body em { color: #ADE0EE; }
+  .iw .nav { position: sticky; top: 0; z-index: 10; background: #FFFFFF; border-bottom: 1px solid #E5E2D9; padding: 12px 24px; display: flex; gap: 4px; flex-wrap: wrap; }
+  .iw .nav-btn { background: transparent; border: 0; padding: 6px 10px; font-family: 'Open Sans', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; color: #888; cursor: pointer; text-transform: uppercase; }
+  .iw .nav-btn:hover { color: #1A4C81; }
+  .iw .nav-btn.active { color: #EF464B; }
+  .iw .card { background: #FFFFFF; border: 1px solid #E5E2D9; padding: 22px 24px; margin: 14px 0; }
+  .iw .card-keppel { border-left: 4px solid #59C3B4; }
+  .iw .card-scarlet { border-left: 4px solid #EF464B; }
+  .iw .card-navy { border-left: 4px solid #1A4C81; }
+  .iw .card-sky { background: #F1F8FB; border: 1px solid #ADE0EE; }
+  .iw .label { font-family: 'Open Sans', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 1.5px; color: #1A4C81; text-transform: uppercase; }
+  .iw .card-keppel .label { color: #2C8074; }
+  .iw .card-scarlet .label { color: #EF464B; }
+  .iw .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .iw .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .iw .domain { background: #FFFFFF; border: 1px solid #E5E2D9; padding: 16px 18px; }
+  .iw .domain-num { font-family: 'Bebas Neue', sans-serif; font-size: 36px; color: #ADE0EE; line-height: 1; }
+  .iw .domain h3 { font-size: 16px; color: #1A4C81; margin: 4px 0 8px; }
+  .iw .domain p { font-size: 13px; line-height: 1.55; color: #444; margin: 0; }
+  .iw .leap { background: #FFFFFF; padding: 14px 16px; border: 1px solid #E5E2D9; }
+  .iw .leap-name { font-family: 'Bebas Neue', sans-serif; font-size: 20px; color: #1A4C81; line-height: 1; margin-bottom: 6px; letter-spacing: 0.5px; }
+  .iw .leap-desc { font-size: 13px; line-height: 1.5; color: #444; }
+  .iw .step { display: flex; gap: 14px; margin: 0 0 14px; align-items: flex-start; }
+  .iw .step-time { font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: #EF464B; min-width: 72px; line-height: 1.1; padding-top: 2px; letter-spacing: 0.5px; }
+  .iw .step-body { flex: 1; font-size: 14px; line-height: 1.6; color: #2A2A2A; }
+  .iw .step-body strong { color: #1A4C81; display: block; font-size: 14px; margin-bottom: 2px; font-weight: 700; }
+  .iw .week-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 14px 0; }
+  .iw .week-day { background: #FFFFFF; border: 1px solid #E5E2D9; padding: 10px 8px; text-align: center; font-size: 11px; color: #2A2A2A; min-height: 90px; display: flex; flex-direction: column; }
+  .iw .week-day-label { font-family: 'Bebas Neue', sans-serif; font-size: 18px; color: #1A4C81; line-height: 1; margin-bottom: 6px; letter-spacing: 0.5px; }
+  .iw .week-day.c { background: #ADE0EE; }
+  .iw .quarter { background: #FFFFFF; border: 1px solid #E5E2D9; padding: 20px 22px; margin: 12px 0; }
+  .iw .quarter-tag { font-family: 'Bebas Neue', sans-serif; font-size: 16px; color: #EF464B; letter-spacing: 0.5px; }
+  .iw .quarter h3 { color: #1A4C81; margin: 4px 0 12px; }
+  .iw .quarter dl { margin: 0; font-size: 13px; line-height: 1.55; }
+  .iw .quarter dt { font-weight: 700; color: #1A4C81; margin-top: 8px; font-size: 11px; letter-spacing: 0.8px; text-transform: uppercase; }
+  .iw .quarter dd { margin: 2px 0 0; color: #2A2A2A; }
+  .iw .badge-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-top: 16px; }
+  .iw .badge { background: #FFFFFF; border: 1px solid #E5E2D9; padding: 16px 18px; }
+  .iw .badge-level { font-family: 'Bebas Neue', sans-serif; font-size: 26px; color: #1A4C81; line-height: 1; letter-spacing: 0.5px; }
+  .iw .badge-1 .badge-level { color: #ADE0EE; }
+  .iw .badge-2 .badge-level { color: #59C3B4; }
+  .iw .badge-3 .badge-level { color: #1A4C81; }
+  .iw .badge-summary { font-size: 13px; font-weight: 600; color: #1A4C81; margin: 8px 0 10px; }
+  .iw .badge ul { margin: 0; padding-left: 16px; font-size: 12px; line-height: 1.6; color: #444; }
+  .iw .student-card { background: #FFFFFF; border: 1px solid #E5E2D9; padding: 24px 26px; margin: 14px 0; }
+  .iw .student-card.maya { border-top: 6px solid #1A4C81; }
+  .iw .student-card.marcus { border-top: 6px solid #59C3B4; }
+  .iw .student-card h3 { font-size: 26px; color: #1A4C81; }
+  .iw .student-card .role { font-size: 12px; color: #888; font-style: italic; margin: 2px 0 12px; }
+  .iw .footnote { font-size: 12px; color: #888; font-style: italic; margin-top: 18px; line-height: 1.6; }
+  .iw .pullquote { font-family: 'Bebas Neue', sans-serif; font-size: 28px; color: #EF464B; line-height: 1.15; letter-spacing: 0.5px; padding: 24px 0; max-width: 600px; }
+  .iw .open { background: #FFFFFF; border-top: 4px solid #EF464B; padding: 16px 18px; margin-top: 18px; }
+  .iw .open-label { font-family: 'Bebas Neue', sans-serif; font-size: 16px; color: #EF464B; letter-spacing: 0.5px; }
+  .iw .open ul { margin: 6px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.55; color: #444; }
+  .iw .category-pill { display: inline-block; padding: 4px 10px; background: #F4F2EC; border: 1px solid #E5E2D9; font-size: 11px; color: #1A4C81; font-weight: 600; margin: 3px 4px 3px 0; }
+  .iw .toc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 24px 0 0; }
+  .iw .toc-item { background: #FFFFFF; border: 1px solid #E5E2D9; padding: 12px 16px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+  .iw .toc-item:hover { border-color: #1A4C81; background: #F8F6F0; }
+  .iw .toc-num { font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: #ADE0EE; min-width: 28px; letter-spacing: 0.5px; }
+  .iw .toc-title { font-size: 14px; font-weight: 600; color: #1A4C81; flex: 1; padding: 0 10px; }
+  .iw .toc-arrow { color: #ADE0EE; font-size: 16px; }
+  .iw a { color: #EF464B; text-decoration: none; }
+  .iw a:hover { text-decoration: underline; }
+  @media (max-width: 640px) {
+    .iw .grid-2, .iw .grid-3, .iw .badge-row, .iw .toc-grid { grid-template-columns: 1fr; }
+    .iw .week-grid { grid-template-columns: repeat(2, 1fr); }
+    .iw h1 { font-size: 36px; }
+    .iw h2 { font-size: 24px; }
+    .iw .section { padding: 40px 20px; }
+    .iw .nav { padding: 10px 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="iw">
+
+  <div class="nav">
+    <button class="nav-btn" data-jump="start">Start</button>
+    <button class="nav-btn" data-jump="portrait">Portrait</button>
+    <button class="nav-btn" data-jump="leaps">Leaps</button>
+    <button class="nav-btn" data-jump="week">Week</button>
+    <button class="nav-btn" data-jump="advisory">Advisory</button>
+    <button class="nav-btn" data-jump="academics">Academics</button>
+    <button class="nav-btn" data-jump="portrait-exp">Portrait Experiences</button>
+    <button class="nav-btn" data-jump="quarterly">Quarterlies</button>
+    <button class="nav-btn" data-jump="cday">C Day</button>
+    <button class="nav-btn" data-jump="badges">Badges</button>
+    <button class="nav-btn" data-jump="connect">How it connects</button>
+    <button class="nav-btn" data-jump="kids">Two kids</button>
+  </div>
+
+  <div class="section" id="start">
+    <div class="eyebrow">Intrinsic Schools · 9th Grade Lab · SY26-27</div>
+    <h1 style="margin-top: 14px;">A model designed around who a young person is becoming, not what they are being taught.</h1>
+    <p class="lede">This is the Intrinsic model in plain language. The Portrait, the Leaps, the weekly experiences, the badge ladder, the tool that holds it together. What it is, how it runs, and why the pieces point at the same thing.</p>
+    <p class="body" style="margin-top: 18px;">It's built for the 50-student 9th grade pilot starting SY26-27, with the four years ahead in mind. Read it straight through, or jump into any section.</p>
+
+    <div class="toc-grid">
+      <div class="toc-item" data-jump="portrait"><span class="toc-num">01</span><span class="toc-title">The Portrait</span><span class="toc-arrow">→</span></div>
+      <div class="toc-item" data-jump="leaps"><span class="toc-num">02</span><span class="toc-title">The Leaps</span><span class="toc-arrow">→</span></div>
+      <div class="toc-item" data-jump="week"><span class="toc-num">03</span><span class="toc-title">The Week</span><span class="toc-arrow">→</span></div>
+      <div class="toc-item" data-jump="advisory"><span class="toc-num">04</span><span class="toc-title">Advisory</span><span class="toc-arrow">→</span></div>
+      <div class="toc-item" data-jump="academics"><span class="toc-num">05</span><span class="toc-title">Academics &amp; Cohort Mastery</span><span class="toc-arrow">→</span></div>
+      <div class="toc-item" data-jump="portrait-exp"><span class="toc-num">06</span><span class="toc-title">Portrait Experiences</span><span class="toc-arrow">→</span></div>
+      <div class="toc-item" data-jump="quarterly"><span class="toc-num">07</span><span class="toc-title">Quarterly Experiences</span><span class="toc-arrow">→</span></div>
+      <div class="toc-item" data-jump="cday"><span class="toc-num">08</span><span class="toc-title">C Day</span><span class="toc-arrow">→</span></div>
+      <div class="toc-item" data-jump="badges"><span class="toc-num">09</span><span class="toc-title">The Badge System</span><span class="toc-arrow">→</span></div>
+      <div class="toc-item" data-jump="connect"><span class="toc-num">10</span><span class="toc-title">How the Pieces Connect</span><span class="toc-arrow">→</span></div>
+      <div class="toc-item" data-jump="kids"><span class="toc-num">11</span><span class="toc-title">Two Kids, One Model</span><span class="toc-arrow">→</span></div>
+    </div>
+  </div>
+
+  <div class="section navy" id="portrait">
+    <div class="eyebrow">01 · The North Star</div>
+    <h2 style="margin-top: 8px;">The Portrait of a Thriving Young Adult</h2>
+    <p class="lede" style="color: #FFFFFF; max-width: 640px;">Everything in the model points here. Five domains. Five ways a graduate is whole. Every experience, every block, every artifact produces evidence pointed at one or more of these.</p>
+
+    <div class="grid-3" style="margin-top: 28px;">
+      <div class="domain"><div class="domain-num">01</div><h3>Purpose, Identity &amp; Self-Knowledge</h3><p>Who am I, what matters to me, how do I make sense of myself across time.</p></div>
+      <div class="domain"><div class="domain-num">02</div><h3>Self-Directed Learning &amp; Wayfinding</h3><p>Setting goals, navigating choices, returning to revise, building the muscle to learn without being told.</p></div>
+      <div class="domain"><div class="domain-num">03</div><h3>Well-Being, Relationships &amp; Belonging</h3><p>Caring for self, building real connection, contributing to the room.</p></div>
+      <div class="domain"><div class="domain-num">04</div><h3>Intellectual, Creative &amp; AI-Augmented Thinking</h3><p>Rigorous thinking and creative work, including how to think and make with AI as a partner.</p></div>
+      <div class="domain"><div class="domain-num">05</div><h3>Real-World Readiness, Networks &amp; Contribution</h3><p>Building skills, networks, and contribution that show up in the world beyond school.</p></div>
+      <div style="padding: 16px 18px; color: #ADE0EE; font-size: 13px; line-height: 1.6; font-style: italic; align-self: end;">
+        Some of these names still need to be reworded into student-friendly language. Wayfinding in particular. Students will be involved in renaming during the three-week summer Freshman Connect. The pilot belongs to the students, not the adults.
+      </div>
+    </div>
+
+    <div class="pullquote" style="color: #ADE0EE;">If a piece of the model doesn't point at the Portrait, it gets cut or moved.</div>
+  </div>
+
+  <div class="section alt" id="leaps">
+    <div class="eyebrow">02 · The Design Principles</div>
+    <h2 style="margin-top: 8px;">The Leaps</h2>
+    <p class="lede">Six principles. Reverse-engineered from how the team actually makes decisions. Every structural choice is checked against them.</p>
+
+    <div class="grid-3" style="margin-top: 24px;">
+      <div class="leap"><div class="leap-name">Whole-Child Focus</div><div class="leap-desc">Well-being is woven into the daily block, not bolted on after.</div></div>
+      <div class="leap"><div class="leap-name">Connection &amp; Community</div><div class="leap-desc">Cohort identity, table teams, and structured discourse build belonging.</div></div>
+      <div class="leap"><div class="leap-name">High Expectations</div><div class="leap-desc">AP-level rigor for everyone, with equitable supports built in.</div></div>
+      <div class="leap"><div class="leap-name">Relevance</div><div class="leap-desc">Content connected to students' lives and the world they're stepping into.</div></div>
+      <div class="leap"><div class="leap-name">Customization</div><div class="leap-desc">Personalized pacing, AI-supported feedback, multiple pathways to mastery.</div></div>
+      <div class="leap"><div class="leap-name">Agency</div><div class="leap-desc">Daily goal-setting, self-monitoring, and revision cycles.</div></div>
+    </div>
+  </div>
+
+  <div class="section" id="week">
+    <div class="eyebrow">03 · The Shape of the Week</div>
+    <h2 style="margin-top: 8px;">Four days of academics, one day of choice.</h2>
+    <p class="lede">Monday, Tuesday, Thursday, Friday hold the academic and experiential weight. Wednesday is C Day. Every day starts with advisory.</p>
+
+    <div class="week-grid">
+      <div class="week-day"><div class="week-day-label">Mon</div><div>Advisory<br/>Math · ELA<br/>APHG · Bio<br/>Portrait<br/>Quarterly</div></div>
+      <div class="week-day"><div class="week-day-label">Tue</div><div>Advisory<br/>Math · ELA<br/>APHG · Bio<br/>Quarterly</div></div>
+      <div class="week-day c"><div class="week-day-label" style="color: #1A4C81;">Wed</div><div style="color: #1A4C81;"><strong>C Day</strong><br/>Choice<br/>Clubs<br/>Co-design</div></div>
+      <div class="week-day"><div class="week-day-label">Thu</div><div>Advisory<br/>Math · ELA<br/>APHG · Bio<br/>Quarterly</div></div>
+      <div class="week-day"><div class="week-day-label">Fri</div><div>Advisory<br/>Math · ELA<br/>APHG · Bio<br/>Portrait<br/>Quarterly</div></div>
+    </div>
+
+    <div class="card card-navy" style="margin-top: 22px;">
+      <div class="label">A note on naming</div>
+      <div class="body" style="margin-top: 8px;">
+        <p>Advisory is going to be renamed by students during summer Freshman Connect. Portrait Experiences will likely be renamed. Student-led conferences will be renamed too, leaning toward something like Greenfield's "dream team" concept. The list of things to rename is part of what makes the pilot feel like the students' school, not the adults' school.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section alt" id="advisory">
+    <div class="eyebrow">04 · The Integration Layer</div>
+    <h2 style="margin-top: 8px;">Advisory</h2>
+    <p class="lede">The artist formerly known as advisory anchors every morning. It's where the whole experience comes together for the individual student.</p>
+
+    <p class="body" style="margin-top: 18px;">A traditional advisory is a thin block. Attendance, announcements, a check-in. This one carries six jobs. They overlap. They reinforce each other. None of them are exit-ticket length.</p>
+
+    <div class="card card-navy">
+      <div class="label">01 · Planning across horizons</div>
+      <div class="body" style="margin-top: 8px;">
+        <p>Three horizons: long-term direction, this year, the next few weeks. Students write here, revise here, and watch their thinking evolve. They develop a point of view about themselves over time. The long horizon isn't decoration. It's the lens that makes the short horizon make sense.</p>
+      </div>
+    </div>
+
+    <div class="card card-navy">
+      <div class="label">02 · Meaning-making and reflection</div>
+      <div class="body" style="margin-top: 8px;">
+        <p>On academics. On Portrait Experiences. On life. Reflection runs in multiple modes: self-alone, self-with-AI, with a peer, with a human advisor. The protocols matter: 4-question protocol, See-Think-Wonder, future-self letter, post-mortem.</p>
+        <p>Reflection cannot be a 5-minute exit ticket. The routines are still being designed, but the bar is real: reflection is a practice, not a task to complete.</p>
+      </div>
+    </div>
+
+    <div class="card card-navy">
+      <div class="label">03 · Short-term planning</div>
+      <div class="body" style="margin-top: 8px;">
+        <p>The next week or two. What's due, what needs prep, what the student wants to push on. This spills naturally into study group, because the same group composition holds across both. No hard stop between thinking about your week and doing your week.</p>
+      </div>
+    </div>
+
+    <div class="card card-navy">
+      <div class="label">04 · Portfolio assembly</div>
+      <div class="body" style="margin-top: 8px;">
+        <p>Tagged artifacts from every experience accumulate across four years. Each Quarterly produces a student-narrated reflection. Each Portrait Experience produces a tagged artifact. Each AP free-response carries a pushback log. The portfolio is the longitudinal record, and advisory is where the student returns to it.</p>
+      </div>
+    </div>
+
+    <div class="card card-navy">
+      <div class="label">05 · Tracking accomplishments</div>
+      <div class="body" style="margin-top: 8px;">
+        <p>Badges (three-depth where applicable, pass/fail for Adulting). Durable skills. What's emerging that doesn't have a badge name yet but is starting to show up across artifacts. The student sees their own development as a picture, not a gradebook.</p>
+      </div>
+    </div>
+
+    <div class="card card-navy">
+      <div class="label">06 · Preparing for student-led conferences</div>
+      <div class="body" style="margin-top: 8px;">
+        <p>The name will change. The senior-year version looks like Crosstown High's life-plan defense. The key insight: <em>why is the senior-year version the first time the student does this?</em> What if they did it twelve times between 9th and 12th grade? Each one a moment to explain where you're at and get feedback. That's the rhythm advisory builds.</p>
+      </div>
+    </div>
+
+    <div class="card card-keppel" style="margin-top: 22px;">
+      <div class="label">The big tech bet</div>
+      <div class="body" style="margin-top: 8px;">
+        <p>One platform built on Gemini, plugged into Google Classroom, that holds advisory, planning, portfolio, badges, reflection, and connection-making.</p>
+        <p>The killer job: <strong>connections across experiences.</strong> "You were doing character development in ELA. What if you applied it to the elder interview in your Portrait Experience?" "You learned the Pythagorean theorem in math. That's the structural reasoning your Q1 build needs."</p>
+        <p>No human can make those connections at scale. The tool can, because it sees everything the student is making.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="academics">
+    <div class="eyebrow">05 · The Core Day</div>
+    <h2 style="margin-top: 8px;">Four academic subjects.<br/>Three traditional, one is the experiment.</h2>
+    <p class="lede">Math, ELA, Biology, and AP Human Geography. Three of these run close to a traditional model. APHG is where the team is testing what happens when students get more autonomy in an academic subject.</p>
+
+    <div class="grid-2" style="margin-top: 22px;">
+      <div class="card">
+        <div class="label">Math &amp; ELA</div>
+        <h3 style="margin: 6px 0 10px; font-size: 22px;">Anchor blocks each morning</h3>
+        <div class="body">
+          <p>Math and ELA are where you don't yet want to break things. Foundational literacy and numeracy still need to work, and roughly 50% of pilot students enter below grade level in math. The equity stakes are highest here.</p>
+          <p>Still deciding: one 90-minute block per subject, or two 45s. Open question.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="label">Biology</div>
+        <h3 style="margin: 6px 0 10px; font-size: 22px;">The one class with the rest of the school</h3>
+        <div class="body">
+          <p>Pilot students take Biology with the broader Intrinsic 9th grade. It's a connection point to the larger community and a stable point of normalcy in an otherwise reimagined week.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-scarlet" style="margin-top: 22px;">
+      <div class="label">The experiment</div>
+      <h3 style="margin: 6px 0 14px; font-size: 26px;">AP Human Geography · Cohort Mastery</h3>
+      <div class="body">
+        <p>No traditional AP-content-expert teacher. A learning coach instead, sometimes called a facilitator or cheerleader. The frame: <strong>it's the students' job to pass the AP test. Here are the tools. Here's your coach.</strong></p>
+        <p>The cohort moves through an online AP course as a group during a protected 90-minute daily block. Learning is structured around cycles of preview, independent work, peer discussion, reflection, and revision. Over time, students self-organize more. Scaffolded heavier at first, then students start saying "I need more solo time," "I need a seminar on this," "I need to talk to an expert."</p>
+      </div>
+
+      <h3 style="margin: 24px 0 8px; font-size: 18px;">The five-segment routine, every day</h3>
+      <div class="step">
+        <div class="step-time">10–15<br/><span style="font-size: 11px; color: #888; font-family: Open Sans, sans-serif; letter-spacing: 0;">min</span></div>
+        <div class="step-body"><strong>Team Table Preview</strong>Table groups review the day's goals, set personal work goals, surface anticipated challenges. Facilitator scans pacing and mastery dashboards to spot who needs support.</div>
+      </div>
+      <div class="step">
+        <div class="step-time">20–25<br/><span style="font-size: 11px; color: #888; font-family: Open Sans, sans-serif; letter-spacing: 0;">min</span></div>
+        <div class="step-body"><strong>Independent Online Learning, Block I</strong>Video, reading, notes, practice tasks. Facilitator circulates, asks questions, redirects focus, supports persistence.</div>
+      </div>
+      <div class="step">
+        <div class="step-time">15–20<br/><span style="font-size: 11px; color: #888; font-family: Open Sans, sans-serif; letter-spacing: 0;">min</span></div>
+        <div class="step-body"><strong>Cohort Discussion / Debrief</strong>Structured peer discussion of key concepts. Misconception checks, retrieval practice, collaborative review of free-response questions. The cohort discussion is what makes this different from independent online learning.</div>
+      </div>
+      <div class="step">
+        <div class="step-time">20–25<br/><span style="font-size: 11px; color: #888; font-family: Open Sans, sans-serif; letter-spacing: 0;">min</span></div>
+        <div class="step-body"><strong>Independent Online Learning, Block II</strong>Students apply feedback from discussion. Revise responses, complete practice, use AI-supported feedback tools, engage in peer review.</div>
+      </div>
+      <div class="step">
+        <div class="step-time">10–15<br/><span style="font-size: 11px; color: #888; font-family: Open Sans, sans-serif; letter-spacing: 0;">min</span></div>
+        <div class="step-body"><strong>Closing Reflection &amp; Peer Review</strong>Exit reflections, next steps, peer responses reviewed. Mastery indicators tracked.</div>
+      </div>
+
+      <div class="card card-sky" style="margin-top: 18px;">
+        <div class="label" style="color: #1A4C81;">Why this matters beyond APHG</div>
+        <div class="body" style="margin-top: 6px; font-size: 14px;">
+          <p>APHG is the test case for what happens when you give students more autonomy in an academic subject. If it works, it becomes the template for how other subjects might eventually run. Math and ELA stay traditional for now. Cohort mastery is the design move the team is learning from.</p>
+        </div>
+      </div>
+
+      <div class="open">
+        <div class="open-label">Open decisions</div>
+        <ul>
+          <li><strong>AP Course platform.</strong> UC Scout (~$400/student, externally graded, stronger AP pass rates) vs. Apex/Edmentum (already in use at Intrinsic for credit recovery, less proven at AP rigor).</li>
+          <li><strong>AI feedback tool.</strong> Snorkl (upload-a-rubric, flexible) vs. Course Mojo (curriculum-locked, mastery dashboard, AP courses coming June/July).</li>
+          <li><strong>Internal vs. external grading.</strong> What's the right balance of teacher-graded vs. platform-graded work?</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card card-navy" style="margin-top: 22px;">
+      <div class="label">Study Group</div>
+      <h3 style="margin: 6px 0 10px; font-size: 20px;">Built into the day</h3>
+      <div class="body">
+        <p>Groups of roughly 4 students, drawn from a larger advisory of roughly 16. So 4 study groups per advisory, same composition as advisory. Self-organized work tied to academic classes.</p>
+        <p>The same-group rule matters. Advisory's planning, reflection, and peer-coaching naturally flow into study group's working time. No hard stop between thinking about your week and doing your week.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section alt" id="portrait-exp">
+    <div class="eyebrow">06 · Choice-Rich, Real-World</div>
+    <h2 style="margin-top: 8px;">Portrait Experiences</h2>
+    <p class="lede">Out-of-classroom experiences students choose from a menu the adults design. Monday and Friday, 1:00 to 3:30 PM. The most agency-rich part of the week.</p>
+
+    <div class="card">
+      <div class="label">The Shape</div>
+      <div class="body" style="margin-top: 8px;">
+        <p>Every Portrait Experience moves through <strong>Plan → Do → Reflect + Create.</strong> Evidence is captured. Some experiences are single-session (75 minutes), some are short-arc (2–4 sessions / 150 minutes), some are multi-week (5–12 sessions).</p>
+        <p>Two layers run in parallel: <strong>baseline experiences</strong> all 50 pilot students do together, and <strong>extensions</strong> students choose based on interest or readiness.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="label">The Eight Categories</div>
+      <div class="body" style="margin-top: 8px;">
+        <p>Each category holds a range of experiences from short single sessions to multi-week arcs. The menu is published in September and stable across the four years, with new items added by partners and families.</p>
+      </div>
+      <div style="margin-top: 12px;">
+        <span class="category-pill">Arts &amp; Culture</span>
+        <span class="category-pill">PE / Wellness</span>
+        <span class="category-pill">Adulting &amp; Life Skills</span>
+        <span class="category-pill">Career Exploration</span>
+        <span class="category-pill">College Exposure</span>
+        <span class="category-pill">Tech &amp; Digital Fluency</span>
+        <span class="category-pill">Service &amp; Civic Engagement</span>
+        <span class="category-pill">Community Exploration</span>
+      </div>
+      <div class="body" style="margin-top: 14px; font-size: 13px; color: #555;">
+        <p><em>Examples.</em> Arts &amp; Culture: symphony, theater, museum, mural walk. Career: site tour, job shadow, informational interview. Tech: hackathon, AI tool exploration. Service: community organizing, voter registration drive. Adulting: laundry, grocery shopping, budgeting, opening a bank account.</p>
+      </div>
+    </div>
+
+    <div class="card card-sky">
+      <div class="label" style="color: #1A4C81;">The Adulting Layer</div>
+      <h3 style="margin: 6px 0 10px; font-size: 18px;">Where families stay involved</h3>
+      <div class="body">
+        <p>Adulting is the place caregivers help define what completion looks like. "Doing laundry" means sort, wash, dry, fold, put away. Verified by photo or family sign-off. A family input form goes out September of 9th grade. The list is published and stable across four years.</p>
+        <p>Caregivers add items based on what they wish someone had taught them at 14. Optional family co-host sessions: a parent who is a banker, nurse, electrician, or plumber leads a session.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="quarterly">
+    <div class="eyebrow">07 · Nine-Week Immersions</div>
+    <h2 style="margin-top: 8px;">Quarterly Experiences</h2>
+    <p class="lede">Four immersive interdisciplinary projects per year. Roughly 9 weeks each. Everyone moves through them together. Each one ends in a public product judged by an external audience.</p>
+
+    <div class="card card-navy">
+      <div class="label">The Shared Arc</div>
+      <div class="body" style="margin-top: 8px;">
+        <p>All four Quarterlies run the same 9-week shape. Content and partners change. Shape does not.</p>
+      </div>
+
+      <div class="step" style="margin-top: 12px;">
+        <div class="step-time">Wk 1</div>
+        <div class="step-body"><strong>Launch.</strong> Driving question and rubric introduced. Partner and audience presented. Lanes assigned. Two morning-block academic anchors named (typically one ELA, one Math).</div>
+      </div>
+      <div class="step">
+        <div class="step-time">Wk 2–3</div>
+        <div class="step-body"><strong>Investigate.</strong> Research, field visits, partner sessions, primary-source work. Investigation log required for rubric credit. Mid-phase check: each team presents 3 things they know, 2 they don't, 1 they want to test.</div>
+      </div>
+      <div class="step">
+        <div class="step-time">Wk 4–6</div>
+        <div class="step-body"><strong>Build.</strong> Lanes do their primary work. Daily 10-minute stand-ups surface blockers. AI use is logged in the AI-use rubric. Internal critique at week 5: gallery walk plus structured feedback.</div>
+      </div>
+      <div class="step">
+        <div class="step-time">Wk 7</div>
+        <div class="step-body"><strong>Critique.</strong> Formal critique with partner or external reviewer. Each team produces a revision plan with specific commitments. Lanes may renegotiate scope.</div>
+      </div>
+      <div class="step">
+        <div class="step-time">Wk 8</div>
+        <div class="step-body"><strong>Public Product.</strong> Final production week. Rehearsal day at end of week 8.</div>
+      </div>
+      <div class="step">
+        <div class="step-time">Wk 9</div>
+        <div class="step-body"><strong>Reflect.</strong> Public product day with external audience. Student-narrated reflection captured (audio, video, or written) and tagged to the Portrait Portfolio. Durable-skill badge sign-off where evidence supports it.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="label">Lane-Based Teaming</div>
+      <div class="body" style="margin-top: 8px;">
+        <p>Each Quarterly defines lanes: research, design, build, communicate. Names vary by Quarterly. Students contribute differently but rigor is shared.</p>
+        <p>This is where pattern-tracking matters. <em>Which lanes do which students choose?</em> Across the year, that's identity and interest signal. A student who picks research three times in a row is telling you something. The tool can see that. The advisor can see that. Eventually the student can see it too.</p>
+      </div>
+    </div>
+
+    <h3 style="margin: 36px 0 12px;">The Four Quarterlies</h3>
+
+    <div class="quarter">
+      <div class="quarter-tag">Q1 · IN-HOUSE</div>
+      <h3>Chicago as a City of Systems</h3>
+      <dl>
+        <dt>Driving question</dt><dd><em>How do the systems that make Chicago work shape life on our block, and what would we change?</em></dd>
+        <dt>Why it's first</dt><dd>The independence-building unit. Students learn to manage extended work and run investigations before any partner-led Quarterly begins. Independence is taught, not assumed.</dd>
+        <dt>Anchors</dt><dd>ELA: informational writing, argument with evidence. Math: data interpretation (transit, housing, public health datasets), simple modeling.</dd>
+        <dt>Lanes</dt><dd>Research · Data Analysis · Design · Communication</dd>
+        <dt>Public product</dt><dd>Cohort "City of Systems" exhibit. Each team owns one system: transit, housing, schools, public health, parks. Open to families and city civic-leader audience.</dd>
+      </dl>
+    </div>
+
+    <div class="quarter">
+      <div class="quarter-tag">Q2 · PARTNER LED</div>
+      <h3>Business &amp; Entrepreneurship · with Cambiar</h3>
+      <dl>
+        <dt>The design move</dt><dd>AI integration. AI use becomes a named rigor dimension in the Q2 rubric.</dd>
+        <dt>Partner</dt><dd>Cambiar (confirmed).</dd>
+        <dt>What students do</dt><dd>Build a real business idea end-to-end. The AI-pushback log is part of the assessment. Students must show where they overrode the AI, where they revised because of it, where they rejected its output.</dd>
+      </dl>
+    </div>
+
+    <div class="quarter">
+      <div class="quarter-tag">Q3 · PARTNER LED</div>
+      <h3>Civics &amp; Bill of Rights</h3>
+      <dl>
+        <dt>The design move</dt><dd>Perspective-taking. The cohort confronts hard questions about rights, speech, and disagreement.</dd>
+        <dt>Partners</dt><dd>Poetry Foundation. Bill of Rights Foundation. Facing History.</dd>
+        <dt>Risk to manage</dt><dd>Polarization. Surfaced and managed by named cohort norms, not hoped away.</dd>
+      </dl>
+    </div>
+
+    <div class="quarter">
+      <div class="quarter-tag">Q4 · CULMINATING</div>
+      <h3>Democratic Discourse</h3>
+      <dl>
+        <dt>Inspired by</dt><dd>Tangle. Possible partnership with Claremont McKenna, building on Transcend's free-speech-norms work.</dd>
+        <dt>Open question</dt><dd>Whether the Quarterly requires travel or hosting.</dd>
+      </dl>
+    </div>
+
+    <div class="pullquote">Each Quarterly tests a different design move. By the end of the year, the team has piloted four different rigor mechanisms and learned which scales.</div>
+  </div>
+
+  <div class="section alt" id="cday">
+    <div class="eyebrow">08 · The Fifth Day</div>
+    <h2 style="margin-top: 8px;">C Day · Choice Day</h2>
+    <p class="lede">The fifth day. C Day already exists across the broader Intrinsic school. For the pilot, it's being specifically designed.</p>
+
+    <p class="body" style="margin-top: 18px;">Five buckets students can move between, depending on what they need:</p>
+
+    <div class="grid-2" style="margin-top: 14px;">
+      <div class="card card-navy"><div class="label">01</div><h3 style="margin: 6px 0; font-size: 16px;">Academic Intervention</h3><div class="body" style="font-size: 13px;">For students who need targeted catch-up support, especially in math.</div></div>
+      <div class="card card-navy"><div class="label">02</div><h3 style="margin: 6px 0; font-size: 16px;">Portrait &amp; Quarterly Extension</h3><div class="body" style="font-size: 13px;">More time to work on Portrait Experiences or Quarterly projects.</div></div>
+      <div class="card card-navy"><div class="label">03</div><h3 style="margin: 6px 0; font-size: 16px;">Clubs</h3><div class="body" style="font-size: 13px;">Dovetails with the broader Intrinsic school's club day.</div></div>
+      <div class="card card-navy"><div class="label">04</div><h3 style="margin: 6px 0; font-size: 16px;">Connection &amp; Community</h3><div class="body" style="font-size: 13px;">Town halls. Valor-style circle protocols. The room as a Portrait surface.</div></div>
+      <div class="card card-keppel" style="grid-column: span 2;">
+        <div class="label">05 · Co-design</div>
+        <h3 style="margin: 6px 0 8px; font-size: 18px;">Students help shape the model</h3>
+        <div class="body" style="font-size: 13px;">
+          <p>Structured time for students to give feedback on the model, propose changes, and participate in the design of the ongoing school. This is the move that makes the pilot belong to the students, not just the adults. They're not just in the model; they're shaping it across four years.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="badges">
+    <div class="eyebrow">09 · The Longitudinal Record</div>
+    <h2 style="margin-top: 8px;">The Badge System</h2>
+    <p class="lede">Two badge groupings persist across all four years. Roughly 10 durable skills total, drawn from a trimmed version of the North Dakota 11-skill rubric.</p>
+
+    <h3 style="margin: 28px 0 10px;">Three-Depth Mastery Badges</h3>
+    <p class="body">Most durable skills move through three levels. The student grows across contexts, not just within one experience.</p>
+
+    <div class="badge-row">
+      <div class="badge badge-1">
+        <div class="badge-level">Apprentice</div>
+        <div class="badge-summary">A beginning attempt.</div>
+        <ul>
+          <li>One artifact</li>
+          <li>Reflection</li>
+          <li>Student names the skill</li>
+          <li>Early-attempt demonstration</li>
+        </ul>
+      </div>
+      <div class="badge badge-2">
+        <div class="badge-level">Practitioner</div>
+        <div class="badge-summary">Growth across contexts.</div>
+        <ul>
+          <li>Two artifacts</li>
+          <li>Evidence across two contexts</li>
+          <li>Visible revision or improvement</li>
+          <li>Reflection on growth</li>
+          <li>Clear next step identified</li>
+        </ul>
+      </div>
+      <div class="badge badge-3">
+        <div class="badge-level">Mentor</div>
+        <div class="badge-summary">Mastery and contribution.</div>
+        <ul>
+          <li>Three artifacts</li>
+          <li>Public defense or presentation</li>
+          <li>Teach-back to a younger student</li>
+          <li>Sustained growth over time</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card card-sky" style="margin-top: 24px;">
+      <div class="label" style="color: #1A4C81;">Completion Badges · The Adulting BINGO Card</div>
+      <h3 style="margin: 6px 0 10px; font-size: 18px;">Pass/fail, not levels</h3>
+      <div class="body">
+        <p>Adulting badges use a different model. You either did the thing or you didn't. Family sign-off counts. By senior year, students need to have completed some defined set. Exact requirements still being figured out.</p>
+        <p>The two systems are deliberately different because Adulting is about <em>did you learn to do this</em>, while the durable skills are about <em>how deep does this go</em>.</p>
+      </div>
+    </div>
+
+    <div class="open" style="margin-top: 18px;">
+      <div class="open-label">Open decisions</div>
+      <ul>
+        <li><strong>Build vs. buy.</strong> Build a minimum-viable internal portfolio + badge platform (Harper available, tight fit, lower long-term cost, open question on maintenance), or buy from a vendor (Sown to Grow, Mastery Transcript Consortium, LMS-native). The team has decided to ship a minimum viable version with the pilot regardless of path.</li>
+        <li><strong>Adulting completion threshold by senior year.</strong></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="section navy" id="connect">
+    <div class="eyebrow" style="color: #ADE0EE;">10 · The Stack</div>
+    <h2 style="margin-top: 8px; color: #FFFFFF;">How the Pieces Connect</h2>
+    <p class="lede" style="color: #FFFFFF; max-width: 640px;">Read top to bottom. Each layer supports the one above.</p>
+
+    <div style="margin-top: 28px;">
+      <div style="border-left: 3px solid #ADE0EE; padding: 0 0 20px 20px; margin-bottom: 0;">
+        <div class="display" style="font-size: 22px; color: #ADE0EE;">The Portrait</div>
+        <p class="body" style="color: #E0EAF3; font-size: 14px; margin-top: 4px;">The spine. Every experience produces evidence pointed at one or more of the five domains.</p>
+      </div>
+      <div style="border-left: 3px solid #ADE0EE; padding: 0 0 20px 20px;">
+        <div class="display" style="font-size: 22px; color: #ADE0EE;">The Leaps</div>
+        <p class="body" style="color: #E0EAF3; font-size: 14px; margin-top: 4px;">The design principles. Every structural choice is checked against them.</p>
+      </div>
+      <div style="border-left: 3px solid #ADE0EE; padding: 0 0 20px 20px;">
+        <div class="display" style="font-size: 22px; color: #ADE0EE;">The weekly experiences</div>
+        <p class="body" style="color: #E0EAF3; font-size: 14px; margin-top: 4px;">Academics, study group, Portrait Experiences, Quarterly Experiences, C Day. The surface area where Portrait outcomes get developed.</p>
+      </div>
+      <div style="border-left: 3px solid #59C3B4; padding: 0 0 20px 20px;">
+        <div class="display" style="font-size: 22px; color: #59C3B4;">Advisory</div>
+        <p class="body" style="color: #E0EAF3; font-size: 14px; margin-top: 4px;">The integration layer. Where the student makes meaning across experiences.</p>
+      </div>
+      <div style="border-left: 3px solid #ADE0EE; padding: 0 0 20px 20px;">
+        <div class="display" style="font-size: 22px; color: #ADE0EE;">The badge &amp; portfolio system</div>
+        <p class="body" style="color: #E0EAF3; font-size: 14px; margin-top: 4px;">The longitudinal record. Tracks what's accumulating across four years.</p>
+      </div>
+      <div style="border-left: 3px solid #59C3B4; padding: 0 0 20px 20px;">
+        <div class="display" style="font-size: 22px; color: #59C3B4;">The Gemini-based tool</div>
+        <p class="body" style="color: #E0EAF3; font-size: 14px; margin-top: 4px;">The spine for the student. Holds horizons, weekly plans, reflections, AI-augmented work with pushback logs, portfolio, Portrait progress, cross-experience pattern-noticing.</p>
+      </div>
+      <div style="border-left: 3px solid #EF464B; padding: 0 0 0 20px;">
+        <div class="display" style="font-size: 22px; color: #EF464B;">The senior-year defense</div>
+        <p class="body" style="color: #E0EAF3; font-size: 14px; margin-top: 4px;">The culminating moment. Rehearsed quarterly through student-led conferences across all four years.</p>
+      </div>
+    </div>
+
+    <div class="pullquote" style="color: #ADE0EE; margin-top: 32px;">The model holds because every piece points at the same thing.</div>
+  </div>
+
+  <div class="section" id="kids">
+    <div class="eyebrow">11 · What This Looks Like For a Kid</div>
+    <h2 style="margin-top: 8px;">Two students. Same model. Two ways through.</h2>
+    <p class="lede">The model is the same model for every student. What it produces depends on who the student is and what they bring. Two illustrations.</p>
+
+    <div class="student-card maya">
+      <h3>Maya Reyes</h3>
+      <div class="role">9th grade · Pilsen · quiet, careful, lights up in ELA</div>
+      <p class="body">First-generation. Takes the Pink Line. Reads carefully. Below grade level in math, working her way up. Picked the Research lane in Q1 and Q2. She's in Q3 Civics and signed up for Research again, but the topic she keeps thinking about is her abuela's immigration and the First Amendment. The lane she actually wants is Personal Essay. She hasn't switched.</p>
+      <p class="body">The model does interior work for Maya. The Gemini tool surfaces a pattern across her year (three artifacts all return to her abuela). Advisory holds her three horizons (one of which, in her own words, says <em>stop hiding in Research lane in Quarterlies</em>). The badge system catches that her Community Voice skill just crossed from Apprentice to Practitioner. By Friday at 2:47 PM, she switches her Q3 lane.</p>
+      <p class="body"><strong>What Maya shows the viewer.</strong> How the model produces depth for a student who's there but quiet. How AI as a thinking partner does work no teacher can do at scale. How the Portrait spine makes a student visible to herself.</p>
+    </div>
+
+    <div class="student-card marcus">
+      <h3>Marcus Johnson</h3>
+      <div class="role">9th grade · Garfield Park · strong in math, drifting on the edges</div>
+      <p class="body">Black. Takes the Green Line. Funny when comfortable, quiet when not. Strong in math, one of the few placed at grade level. His older brother dropped out in 11th grade at a different CPS school. He gets himself to school. Most days.</p>
+      <p class="body">Monday he doesn't open the tool. Tuesday he comes in late. Wednesday Ms. Okafor pulls him aside during study group and asks about the Q1 transit model and why it worked. Thursday on C Day in the connection-and-community block he says one thing in a circle protocol that surprises everyone. Thursday afternoon in cohort mastery APHG, the cohort is stuck on urbanization. <strong>Marcus raises his hand and offers to redesign how the table groups prep for the next free-response. The facilitator says yes.</strong></p>
+      <p class="body">Friday he opens the tool for the first time that week. He adds one line to his this-year horizon: <em>help my cohort pass the AP.</em></p>
+      <p class="body"><strong>What Marcus shows the viewer.</strong> How the model holds a student who's drifting and finds the room where he can lead. Cohort mastery is built to absorb student leadership in a way a content-expert teacher's class can't. The facilitator role is structurally able to say yes to "let me redesign how we prep." That's not just an experiment in autonomy. It's an experiment in who gets to lead.</p>
+    </div>
+
+    <div class="footnote">A full week-by-week walkthrough of both students is being built as a companion piece. This is the short version.</div>
+  </div>
+
+  <div class="section alt">
+    <div class="eyebrow">End</div>
+    <h2 style="margin-top: 8px;">The model holds because every piece points at the Portrait.</h2>
+    <p class="lede">Not five subjects with five different aims. Five experiences (academics, Portrait, Quarterly, advisory, C Day) all producing different evidence for the same five domains.</p>
+    <p class="body" style="margin-top: 18px;">If a piece doesn't point at the Portrait, it gets cut or moved.</p>
+
+    <div class="footnote" style="margin-top: 32px;">
+      A walkthrough of the SY26-27 Intrinsic Schools 9th-grade pilot. Built for faculty, partner orgs, new hires, and anyone trying to understand the model.
+    </div>
+  </div>
+
+</div>
+
+<script>
+document.querySelectorAll('[data-jump]').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    var target = document.getElementById(btn.dataset.jump);
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+</script>
+</body>
+</html>
